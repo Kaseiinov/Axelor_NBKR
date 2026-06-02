@@ -30,6 +30,8 @@ server:
 quartz:
   enable: true
 
-view:
-  watch:
-    enabled: true
+auth:
+  white-list: |
+    /ws/tir/exchange
+    /ws/tir/messages
+    /ws/openapi.json

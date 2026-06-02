@@ -1,6 +1,5 @@
 package com.axelor.gts.web;
 
-import com.axelor.gts.service.TirMessageProcessor;
 import com.axelor.gts.service.TirMessageService;
 import com.google.inject.Inject;
 import com.google.inject.servlet.RequestScoped;

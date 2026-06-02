@@ -46,7 +46,7 @@ public class TirMessageProcessorImpl implements TirMessageProcessor {
         int start = xml.indexOf('<');
         int end = xml.indexOf('>');
         if (start == -1 || end == -1) return "UNKNOWN";
-        return xml.substring(start + 1, end).trim();
+        return xml.substring(start + 1, end).trim().toUpperCase();
     }
 
     private String soapFault(String code, String message) {
