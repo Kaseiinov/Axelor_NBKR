@@ -1,0 +1,23 @@
+plugins {
+    id 'com.axelor.app'
+}
+
+axelor {
+    title = 'GTS-tir-exchange'
+}
+
+dependencies {
+    // XML парсинг (JAXB)
+    implementation 'jakarta.xml.bind:jakarta.xml.bind-api:4.0.0'
+    implementation 'org.glassfish.jaxb:jaxb-runtime:4.0.0'
+
+    // Валидация
+    implementation 'jakarta.validation:jakarta.validation-api:3.0.2'
+
+    // Lombok
+    compileOnly 'org.projectlombok:lombok:1.18.32'
+    annotationProcessor 'org.projectlombok:lombok:1.18.32'
+
+    // Логирование
+    implementation 'ch.qos.logback:logback-classic:1.4.14'
+}

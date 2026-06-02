@@ -29,3 +29,7 @@ server:
 
 quartz:
   enable: true
+
+view:
+  watch:
+    enabled: true

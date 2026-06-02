@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<domain-models xmlns="http://axelor.com/xml/ns/domain-models"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xsi:schemaLocation="http://axelor.com/xml/ns/domain-models
+  https://axelor.com/xml/ns/domain-models/domain-models_8.0.xsd">
+    
+    <module name="tir-message" package="com.axelor.gts.db"/>
+    
+    <entity name="TirMessage">
+        <string name="messageType"/>
+        <string name="guaranteeNumber" required="true"/>
+        <string name="iruReference"/>
+        <string name="status"/>
+        <string name="payload" large="true"/>
+    </entity>
+
+
+
+</domain-models>

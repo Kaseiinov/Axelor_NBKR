@@ -6,6 +6,12 @@ axelor {
     title = 'Axelor DEMO'
 }
 
+tasks.named('run') {
+    jvmArgs = [
+            '-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005'
+    ]
+}
+
 allprojects {
 
     group = 'com.axelor'
@@ -29,4 +35,15 @@ allprojects {
 
 dependencies {
     implementation project(':modules:axelor-contact')
+    implementation project(':modules:gts-tir-exchange')
+
+    // Валидация
+    implementation 'jakarta.validation:jakarta.validation-api:3.0.2'
+
+    // Lombok
+    compileOnly 'org.projectlombok:lombok:1.18.32'
+    annotationProcessor 'org.projectlombok:lombok:1.18.32'
+
+    // Логирование
+    implementation 'ch.qos.logback:logback-classic:1.4.14'
 }
