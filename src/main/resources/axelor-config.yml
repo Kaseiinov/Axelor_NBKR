@@ -16,26 +16,23 @@ application:
     enabled: true
     allow-try-it-out: true
 
-# ========== MODULE ==========
+# ========== AUTHENTICATION ==========
+
+
+# ========== LOGGING ==========
+logging:
+  level: INFO
+  path: ./logs
+
+# ========== SERVER ==========
+server:
+  port: 8080
+
+# ========== MODULES ==========
 modules:
   - axelor-common
   - axelor-contact
   - axelor-message
 
-# ========== LOGS ==========
-logging:
-  level: DEBUG
-  path: ./logs
-
-
-server:
-  port: 8080
-
 quartz:
   enable: true
-
-auth:
-  white-list: |
-    /ws/tir/exchange
-    /ws/tir/messages
-    /ws/openapi.json
