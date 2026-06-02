@@ -23,7 +23,7 @@ public class Epd016ProcessorImpl extends AbstractTirProcessor implements TirMess
             if (guaranteeNumber == null || guaranteeNumber.isBlank())
                 return soapFault("CLIENT_VALIDATION_ERROR", "Отсутствует GuaranteeNumber");
 
-            if (guaranteeNumber.startsWith("XX")) {
+            if (!guaranteeNumber.startsWith("KG")) {
                 saveMessage("EPD016", guaranteeNumber, iruReference, "REJECTED", xmlPayload);
                 return """
                         <EPD016>
