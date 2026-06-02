@@ -16,6 +16,7 @@
               method="fetchRates"/>
     </action-method>
 
+
     <menuitem name="menu-currency-rate-root"
               title="Курсы валют"
               icon="fa-money"

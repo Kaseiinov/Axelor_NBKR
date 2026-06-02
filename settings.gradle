@@ -26,6 +26,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = 'axelor-demo'
+rootProject.name = 'gts-app'
 
 include "modules:axelor-contact"
+include 'modules:gts-tir-exchange'

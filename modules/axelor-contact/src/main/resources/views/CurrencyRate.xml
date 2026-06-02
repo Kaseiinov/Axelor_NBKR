@@ -19,7 +19,12 @@
             <field name="name" colSpan="6"/>
             <field name="nominal" colSpan="6"/>
             <field name="rate" colSpan="6"/>
+            <button name="updateCurrencyRate" onClick="action-method-currency-rate-update" title="Update currency rates"/>
         </panel>
     </form>
+
+    <action-method name="action-method-currency-rate-update">
+        <call class="com.axelor.contact.web.CurrencyRateController" method="updateRates"/>
+    </action-method>
 
 </object-views>
