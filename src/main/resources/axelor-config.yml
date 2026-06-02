@@ -12,6 +12,10 @@ application:
   name: Axelor_4
   locale: en
 
+  swagger-ui:
+    enabled: true
+    allow-try-it-out: true
+
 # ========== MODULE ==========
 modules:
   - axelor-common

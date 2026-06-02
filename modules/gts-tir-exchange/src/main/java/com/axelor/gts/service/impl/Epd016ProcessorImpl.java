@@ -14,6 +14,25 @@ public class Epd016ProcessorImpl extends AbstractTirProcessor implements TirMess
         try {
             Document doc = parseXml(xmlPayload);
             String guaranteeNumber = getField(doc, "GuaranteeNumber");
+            String iruReference    = getField(doc, "IruReference");
+            String holderNumber    = getField(doc, "HolderNumber");
+
+            if (holderNumber == null || holderNumber.isBlank())
+                return soapFault("CLIENT_VALIDATION_ERROR", "Отсутствует HolderNumber");
+
+            if (guaranteeNumber == null || guaranteeNumber.isBlank())
+                return soapFault("CLIENT_VALIDATION_ERROR", "Отсутствует GuaranteeNumber");
+
+            if (guaranteeNumber.startsWith("XX")) {
+                saveMessage("EPD016", guaranteeNumber, iruReference, "REJECTED", xmlPayload);
+                return """
+                        <EPD016>
+                            <GuaranteeNumber>%s</GuaranteeNumber>
+                            <Status>REJECTED</Status>
+                        </EPD016>
+                        """.formatted(guaranteeNumber);
+            }
+
             saveMessage("EPD028", guaranteeNumber, null, "REJECTED", xmlPayload);
             return """
                     <EPD028>

@@ -7,11 +7,18 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 
 @Slf4j
 @Singleton
 public class TirMessageProcessorImpl implements TirMessageProcessor {
+
+    private interface EpdMessageProcessor extends Function<String, String> {}
+
+    private final Map<String, EpdMessageProcessor> processors = new HashMap<>();
 
     @Inject private Epd015ProcessorImpl epd015Processor;
     @Inject private Epd016ProcessorImpl epd016Processor;
@@ -21,6 +28,15 @@ public class TirMessageProcessorImpl implements TirMessageProcessor {
     @Inject private Epd051ProcessorImpl epd051Processor;
     @Inject private TirMessageRepository tirMessageRepository;
 
+    @Inject
+    public void init() {
+        processors.put("EPD015", epd015Processor::process);
+        processors.put("EPD016", epd016Processor::process);
+        processors.put("EPD028", epd028Processor::process);
+        processors.put("EPD029", epd029Processor::process);
+        processors.put("EPD045", epd045Processor::process);
+        processors.put("EPD051", epd051Processor::process);
+    }
 
     @Override
     public String process(String xmlPayload) {
@@ -31,15 +47,18 @@ public class TirMessageProcessorImpl implements TirMessageProcessor {
         String messageType = detectMessageType(xmlPayload);
         log.info("Detected message type: {}", messageType);
 
-        return switch (messageType) {
-            case "EPD015" -> epd015Processor.process(xmlPayload);
-            case "EPD016" -> epd016Processor.process(xmlPayload);
-            case "EPD028" -> epd028Processor.process(xmlPayload);
-            case "EPD029" -> epd029Processor.process(xmlPayload);
-            case "EPD045" -> epd045Processor.process(xmlPayload);
-            case "EPD051" -> epd051Processor.process(xmlPayload);
-            default -> soapFault("UNKNOWN_MESSAGE_TYPE", "Неизвестный тип: " + messageType);
-        };
+        EpdMessageProcessor processor = processors.get(messageType);
+        if (processor == null) {
+            log.warn("Unknown message type: {}", messageType);
+            return soapFault("UNKNOWN_MESSAGE_TYPE", "Неизвестный тип: " + messageType);
+        }
+
+        try {
+            return processor.apply(xmlPayload);
+        } catch (Exception e) {
+            log.error("Error processing message type {}: {}", messageType, e.getMessage(), e);
+            return soapFault("PROCESSING_ERROR", "Ошибка обработки: " + e.getMessage());
+        }
     }
 
     private String detectMessageType(String xml) {
