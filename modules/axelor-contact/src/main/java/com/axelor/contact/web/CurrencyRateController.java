@@ -4,11 +4,13 @@ import com.axelor.contact.service.CurrencyRateService;
 import com.axelor.contact.service.impl.CurrencyRateServiceImpl;
 import com.axelor.rpc.ActionRequest;
 import com.axelor.rpc.ActionResponse;
+import com.axelor.rpc.Context;
 import com.google.inject.Inject;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.axelor.contact.db.CurrencyRate;
+
+import java.time.LocalDate;
 
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 @Slf4j
@@ -25,5 +27,16 @@ public class CurrencyRateController {
             log.error("Ошибка при ручном обновлении курсов: {}", e.getMessage(), e);
             response.setError("Ошибка при обновлении курсов: " + e.getMessage());
         }
+    }
+
+    public void updateRates(ActionRequest request, ActionResponse response) {
+        log.info("Updating currency rates");
+//        Context context = request.getContext();
+
+//        CurrencyRate currencyRate = context.asType(CurrencyRate.class);
+
+        currencyRateService.fetchAndSave();
+        response.setInfo("Currency rates successfully updated!");
+
     }
 }
