@@ -25,7 +25,7 @@ public class Epd029ProcessorImpl extends AbstractTirProcessor implements TirMess
                 return buildRejectedResponse(guaranteeNumber);
             }
 
-            saveMessage("EPD029", guaranteeNumber, null, "TRANSIT_ALLOWED", xmlPayload);
+            saveMessage("EPD029", guaranteeNumber, iruReference, "TRANSIT_ALLOWED", xmlPayload);
             return """
                     <EPD029>
                         <GuaranteeNumber>%s</GuaranteeNumber>
