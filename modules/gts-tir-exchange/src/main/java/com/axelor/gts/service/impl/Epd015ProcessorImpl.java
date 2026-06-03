@@ -22,7 +22,7 @@ public class Epd015ProcessorImpl extends AbstractTirProcessor implements TirMess
     public String process(String xmlPayload) {
         try {
             Document doc = parseXml(xmlPayload);
-            validateRequired(doc, "GuaranteeNumber", "HolderNumber");
+            validateRequired(doc, "GuaranteeNumber", "IruReference", "HolderNumber");
 
             String guaranteeNumber = getField(doc, "GuaranteeNumber");
             String iruReference = getField(doc, "IruReference");
