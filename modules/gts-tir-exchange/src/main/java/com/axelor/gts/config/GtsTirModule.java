@@ -4,6 +4,7 @@ import com.axelor.app.AxelorModule;
 import com.axelor.gts.service.TirMessageProcessor;
 import com.axelor.gts.service.TirMessageService;
 import com.axelor.gts.service.impl.*;
+import com.axelor.gts.web.TirRequestController;
 import com.axelor.gts.web.TirRestController;
 
 public class GtsTirModule extends AxelorModule {
@@ -18,5 +19,6 @@ public class GtsTirModule extends AxelorModule {
         bind(Epd029ProcessorImpl.class);
         bind(Epd045ProcessorImpl.class);
         bind(Epd051ProcessorImpl.class);
+        bind(TirRequestController.class);
     }
 }
