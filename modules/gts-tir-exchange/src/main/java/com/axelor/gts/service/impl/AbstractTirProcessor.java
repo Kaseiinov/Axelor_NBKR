@@ -20,6 +20,36 @@ public abstract class AbstractTirProcessor {
     protected TirMessageRepository repository;
 
 
+    protected abstract String getMessageType();
+
+    protected abstract String getSuccessStatus();
+
+    protected abstract String buildSuccessResponse(String guaranteeNumber, String iruReference);
+
+    public String process(String xmlPayload) {
+        try {
+            Document doc = parseXml(xmlPayload);
+            validateRequired(doc, "GuaranteeNumber", "IruReference", "HolderNumber");
+
+            String guaranteeNumber = getField(doc, "GuaranteeNumber");
+            String iruReference    = getField(doc, "IruReference");
+
+            if (isRejected(guaranteeNumber)) {
+                saveMessage("EPD016", guaranteeNumber, iruReference, "REJECTED", xmlPayload);
+                return buildRejectedResponse(guaranteeNumber);
+            }
+
+            saveMessage(getMessageType(), guaranteeNumber, iruReference, getSuccessStatus(), xmlPayload);
+            return buildSuccessResponse(guaranteeNumber, iruReference);
+
+        } catch (TirValidationException e) {
+            return soapFault("CLIENT_VALIDATION_ERROR", e.getMessage());
+        } catch (Exception e) {
+            return soapFault("PARSE_ERROR", "Ошибка парсинга: " + e.getMessage());
+        }
+    }
+
+
     protected void validateRequired(Document doc, String... fields) {
         for (String field : fields) {
             String value = getField(doc, field);

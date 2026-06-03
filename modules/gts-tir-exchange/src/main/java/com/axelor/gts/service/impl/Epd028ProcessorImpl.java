@@ -12,32 +12,20 @@ import org.w3c.dom.Document;
 public class Epd028ProcessorImpl extends AbstractTirProcessor implements TirMessageProcessor {
 
     @Override
-    public String process(String xmlPayload) {
-        try {
-            Document doc = parseXml(xmlPayload);
-            validateRequired(doc, "GuaranteeNumber", "HolderNumber", "IruReference");
+    protected String getMessageType() { return "EPD028"; }
 
-            String guaranteeNumber = getField(doc, "GuaranteeNumber");
-            String iruReference    = getField(doc, "IruReference");
+    @Override
+    protected String getSuccessStatus() { return "CUSTOMS_INDEX_ASSIGNED"; }
 
-            if (isRejected(guaranteeNumber)) {
-                saveMessage("EPD016", guaranteeNumber, iruReference, "REJECTED", xmlPayload);
-                return buildRejectedResponse(guaranteeNumber);
-            }
-
-            saveMessage("EPD028", guaranteeNumber, iruReference, "CUSTOMS_INDEX_ASSIGNED", xmlPayload);
-            return """
-                    <EPD028>
-                        <GuaranteeNumber>%s</GuaranteeNumber>
-                        <CustomsIndex>CI-%s</CustomsIndex>
-                        <Status>CUSTOMS_INDEX_ASSIGNED</Status>
-                    </EPD028>
-                    """.formatted(guaranteeNumber, System.currentTimeMillis());
-        } catch (TirValidationException e) {
-            return soapFault("CLIENT_VALIDATION_ERROR", e.getMessage());
-        } catch (Exception e) {
-            return soapFault("PARSE_ERROR", e.getMessage());
-        }
+    @Override
+    protected String buildSuccessResponse(String guaranteeNumber, String iruReference) {
+        return """
+                <EPD028>
+                    <GuaranteeNumber>%s</GuaranteeNumber>
+                    <CustomsIndex>CI-%s</CustomsIndex>
+                    <Status>CUSTOMS_INDEX_ASSIGNED</Status>
+                </EPD028>
+                """.formatted(guaranteeNumber, System.currentTimeMillis());
     }
 
 
