@@ -38,7 +38,7 @@ public abstract class AbstractTirProcessor {
                 <EPD016>
                     <GuaranteeNumber>%s</GuaranteeNumber>
                     <Status>REJECTED</Status>
-                    <Reason>Неизвестная страна</Reason>
+                    <Reason>Unknown country</Reason>
                 </EPD016>
                 """.formatted(guaranteeNumber);
     }
