@@ -64,6 +64,7 @@ public abstract class AbstractTirProcessor {
         for (String field : fields) {
             String value = getField(doc, field);
             if (value == null || value.isBlank()) {
+
                 throw new TirValidationException("Отсутствует элемент: " + field);
             }
         }

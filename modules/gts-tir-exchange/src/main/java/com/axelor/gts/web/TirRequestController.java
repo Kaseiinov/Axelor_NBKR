@@ -1,13 +1,13 @@
 package com.axelor.gts.web;
 
-import com.axelor.gts.dto.TirMessageDto;
+import com.axelor.gts.db.TirSendRequest;
 import com.axelor.rpc.ActionRequest;
 import com.axelor.rpc.ActionResponse;
 import com.axelor.gts.service.TirMessageService;
+import com.axelor.rpc.Context;
 import com.google.inject.Inject;
 import com.google.inject.servlet.RequestScoped;
 import lombok.extern.slf4j.Slf4j;
-import org.w3c.dom.Document;
 
 @Slf4j
 @RequestScoped
@@ -17,11 +17,11 @@ public class TirRequestController {
     private TirMessageService service;
 
     public void sendMessage(ActionRequest request, ActionResponse response) {
-        String messageType = (String) request.getContext().get("messageType");
+        Context context = request.getContext();
+        TirSendRequest dto = context.asType(TirSendRequest.class);
+        log.info("Receive TirSendRequest: {}", dto);
 
-        TirMessageDto messageDto = extractDto(request);
-
-        String xmlPayload = buildXml(messageType, messageDto);
+        String xmlPayload = buildXml(dto);
 
         String result = service.process(xmlPayload);
 
@@ -29,16 +29,7 @@ public class TirRequestController {
         response.setNotify("Message sent successfully!");
     }
 
-    private TirMessageDto extractDto(ActionRequest request) {
-        return TirMessageDto.builder()
-                .guaranteeNumber( (String) request.getContext().get("guaranteeNumber"))
-                .iruReference( (String) request.getContext().get("iruReference"))
-                .holderNumber( (String) request.getContext().get("holderNumber"))
-                .vehicleNumber( (String) request.getContext().get("vehicleNumber"))
-                .build();
-    }
-
-    private String buildXml(String type, TirMessageDto messageDto) {
+    private String buildXml(TirSendRequest dto) {
         return """
                 <%s>
                     <GuaranteeNumber>%s</GuaranteeNumber>
@@ -47,16 +38,14 @@ public class TirRequestController {
                     <VehicleNumber>%s</VehicleNumber>
                 </%s>
                 """.formatted(
-                        nullSafe(type),
-                        nullSafe(messageDto.getGuaranteeNumber()),
-                        nullSafe(messageDto.getIruReference()),
-                        nullSafe(messageDto.getHolderNumber()),
-                        nullSafe(messageDto.getVehicleNumber()),
-                        nullSafe(type)
+                        nullSafe(dto.getMessageType()),
+                        nullSafe(dto.getGuaranteeNumber()),
+                        nullSafe(dto.getIruReference()),
+                        nullSafe(dto.getHolderNumber()),
+                        nullSafe(dto.getVehicleNumber()),
+                        nullSafe(dto.getMessageType())
         );
     }
-
-
 
     private String nullSafe(String value) {
         if (value == null || value.equals("null") || value.isBlank()) {

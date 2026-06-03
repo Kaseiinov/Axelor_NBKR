@@ -1,6 +1,5 @@
 package com.axelor.gts.service.impl;
 
-import com.axelor.gts.db.TirMessage;
 import com.axelor.gts.db.repo.TirMessageRepository;
 import com.axelor.gts.service.TirMessageProcessor;
 import com.axelor.gts.utils.SoapFaultBuilder;
@@ -9,7 +8,6 @@ import com.google.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
