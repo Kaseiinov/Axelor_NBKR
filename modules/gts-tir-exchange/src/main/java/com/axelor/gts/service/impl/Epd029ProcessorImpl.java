@@ -1,5 +1,6 @@
 package com.axelor.gts.service.impl;
 
+import com.axelor.gts.exception.TirValidationException;
 import com.axelor.gts.service.TirMessageProcessor;
 import com.google.inject.Inject;
 import lombok.RequiredArgsConstructor;
@@ -9,38 +10,31 @@ import org.w3c.dom.Document;
 @Slf4j
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class Epd029ProcessorImpl extends AbstractTirProcessor implements TirMessageProcessor {
+
     @Override
     public String process(String xmlPayload) {
         try {
             Document doc = parseXml(xmlPayload);
+            validateRequired(doc, "GuaranteeNumber", "HolderNumber");
+
             String guaranteeNumber = getField(doc, "GuaranteeNumber");
             String iruReference    = getField(doc, "IruReference");
-            String holderNumber    = getField(doc, "HolderNumber");
 
-            if (holderNumber == null || holderNumber.isBlank())
-                return soapFault("CLIENT_VALIDATION_ERROR", "Отсутствует HolderNumber");
-
-            if (guaranteeNumber == null || guaranteeNumber.isBlank())
-                return soapFault("CLIENT_VALIDATION_ERROR", "Отсутствует GuaranteeNumber");
-
-            if (!guaranteeNumber.startsWith("KG")) {
+            if (isRejected(guaranteeNumber)) {
                 saveMessage("EPD016", guaranteeNumber, iruReference, "REJECTED", xmlPayload);
-                return """
-                        <EPD016>
-                            <GuaranteeNumber>%s</GuaranteeNumber>
-                            <Status>REJECTED</Status>
-                        </EPD016>
-                        """.formatted(guaranteeNumber);
+                return buildRejectedResponse(guaranteeNumber);
             }
 
-            saveMessage("EPD028", guaranteeNumber, null, "TRANSIT_ALLOWED", xmlPayload);
+            saveMessage("EPD029", guaranteeNumber, null, "TRANSIT_ALLOWED", xmlPayload);
             return """
-                    <EPD028>
+                    <EPD029>
                         <GuaranteeNumber>%s</GuaranteeNumber>
                         <CustomsIndex>CI-%s</CustomsIndex>
                         <Status>TRANSIT_ALLOWED</Status>
-                    </EPD028>
+                    </EPD029>
                     """.formatted(guaranteeNumber, System.currentTimeMillis());
+        } catch (TirValidationException e) {
+            return soapFault("CLIENT_VALIDATION_ERROR", e.getMessage());
         } catch (Exception e) {
             return soapFault("PARSE_ERROR", e.getMessage());
         }

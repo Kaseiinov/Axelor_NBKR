@@ -2,6 +2,7 @@ package com.axelor.gts.service.impl;
 
 import com.axelor.gts.db.TirMessage;
 import com.axelor.gts.db.repo.TirMessageRepository;
+import com.axelor.gts.exception.TirValidationException;
 import com.google.inject.Inject;
 import com.google.inject.persist.Transactional;
 import lombok.extern.slf4j.Slf4j;
@@ -18,6 +19,29 @@ public abstract class AbstractTirProcessor {
     @Inject
     protected TirMessageRepository repository;
 
+
+    protected void validateRequired(Document doc, String... fields) {
+        for (String field : fields) {
+            String value = getField(doc, field);
+            if (value == null || value.isBlank()) {
+                throw new TirValidationException("Отсутствует элемент: " + field);
+            }
+        }
+    }
+
+    protected boolean isRejected(String guaranteeNumber) {
+        return !guaranteeNumber.startsWith("KG");
+    }
+
+    protected String buildRejectedResponse(String guaranteeNumber) {
+        return """
+                <EPD016>
+                    <GuaranteeNumber>%s</GuaranteeNumber>
+                    <Status>REJECTED</Status>
+                    <Reason>Неизвестная страна</Reason>
+                </EPD016>
+                """.formatted(guaranteeNumber);
+    }
 
     protected Document parseXml(String xml) throws Exception {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();

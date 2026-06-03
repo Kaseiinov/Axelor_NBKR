@@ -2,6 +2,7 @@ package com.axelor.gts.service.impl;
 
 import com.axelor.gts.db.TirMessage;
 import com.axelor.gts.db.repo.TirMessageRepository;
+import com.axelor.gts.exception.TirValidationException;
 import com.axelor.gts.service.TirMessageProcessor;
 import com.google.inject.Inject;
 import lombok.RequiredArgsConstructor;
@@ -17,43 +18,33 @@ import java.io.ByteArrayInputStream;
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class Epd015ProcessorImpl extends AbstractTirProcessor implements TirMessageProcessor{
 
-    private final TirMessageRepository repository;
-
     @Override
     public String process(String xmlPayload) {
         try {
             Document doc = parseXml(xmlPayload);
+            validateRequired(doc, "GuaranteeNumber", "HolderNumber");
+
             String guaranteeNumber = getField(doc, "GuaranteeNumber");
-            String iruReference    = getField(doc, "IruReference");
-            String holderNumber    = getField(doc, "HolderNumber");
+            String iruReference = getField(doc, "IruReference");
 
-            if (holderNumber == null || holderNumber.isBlank())
-                return soapFault("CLIENT_VALIDATION_ERROR", "Отсутствует HolderNumber");
-
-            if (guaranteeNumber == null || guaranteeNumber.isBlank())
-                return soapFault("CLIENT_VALIDATION_ERROR", "Отсутствует GuaranteeNumber");
-
-            if (!guaranteeNumber.startsWith("KG")) {
+            if (isRejected(guaranteeNumber)) {
                 saveMessage("EPD016", guaranteeNumber, iruReference, "REJECTED", xmlPayload);
-                return """
-                        <EPD016>
-                            <GuaranteeNumber>%s</GuaranteeNumber>
-                            <Status>REJECTED</Status>
-                        </EPD016>
-                        """.formatted(guaranteeNumber);
+                return buildRejectedResponse(guaranteeNumber);
             }
 
             saveMessage("EPD015", guaranteeNumber, iruReference, "NOTIFICATION_SENT", xmlPayload);
             return """
-                    <EPD028>
+                    <EPD015>
                         <GuaranteeNumber>%s</GuaranteeNumber>
                         <IruReference>%s</IruReference>
                         <CustomsIndex>CI-%s</CustomsIndex>
                         <Status>NOTIFICATION_SENT</Status>
-                    </EPD028>
+                    </EPD015>
                     """.formatted(guaranteeNumber, iruReference, System.currentTimeMillis());
 
-        } catch (Exception e) {
+        }catch (TirValidationException e) {
+            return soapFault("CLIENT_VALIDATION_ERROR", e.getMessage());
+        }  catch (Exception e) {
             return soapFault("PARSE_ERROR", "Ошибка парсинга: " + e.getMessage());
         }
     }
