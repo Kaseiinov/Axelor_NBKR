@@ -1,11 +1,13 @@
 package com.axelor.gts.web;
 
+import com.axelor.gts.dto.TirMessageDto;
 import com.axelor.rpc.ActionRequest;
 import com.axelor.rpc.ActionResponse;
 import com.axelor.gts.service.TirMessageService;
 import com.google.inject.Inject;
 import com.google.inject.servlet.RequestScoped;
 import lombok.extern.slf4j.Slf4j;
+import org.w3c.dom.Document;
 
 @Slf4j
 @RequestScoped
@@ -15,14 +17,11 @@ public class TirRequestController {
     private TirMessageService service;
 
     public void sendMessage(ActionRequest request, ActionResponse response) {
-        String messageType    = (String) request.getContext().get("messageType");
-        String guaranteeNumber = (String) request.getContext().get("guaranteeNumber");
-        String iruReference   = (String) request.getContext().get("iruReference");
-        String holderNumber   = (String) request.getContext().get("holderNumber");
-        String vehicleNumber  = (String) request.getContext().get("vehicleNumber");
+        String messageType = (String) request.getContext().get("messageType");
 
-        String xmlPayload = buildXml(messageType, guaranteeNumber,
-                iruReference, holderNumber, vehicleNumber);
+        TirMessageDto messageDto = extractDto(request);
+
+        String xmlPayload = buildXml(messageType, messageDto);
 
         String result = service.process(xmlPayload);
 
@@ -30,9 +29,16 @@ public class TirRequestController {
         response.setNotify("Message sent successfully!");
     }
 
-    private String buildXml(String type, String guaranteeNumber,
-                            String iruReference, String holderNumber,
-                            String vehicleNumber) {
+    private TirMessageDto extractDto(ActionRequest request) {
+        return TirMessageDto.builder()
+                .guaranteeNumber( (String) request.getContext().get("guaranteeNumber"))
+                .iruReference( (String) request.getContext().get("iruReference"))
+                .holderNumber( (String) request.getContext().get("holderNumber"))
+                .vehicleNumber( (String) request.getContext().get("vehicleNumber"))
+                .build();
+    }
+
+    private String buildXml(String type, TirMessageDto messageDto) {
         return """
                 <%s>
                     <GuaranteeNumber>%s</GuaranteeNumber>
@@ -42,13 +48,15 @@ public class TirRequestController {
                 </%s>
                 """.formatted(
                         nullSafe(type),
-                        nullSafe(guaranteeNumber),
-                        nullSafe(iruReference),
-                        nullSafe(holderNumber),
-                        nullSafe(vehicleNumber),
+                        nullSafe(messageDto.getGuaranteeNumber()),
+                        nullSafe(messageDto.getIruReference()),
+                        nullSafe(messageDto.getHolderNumber()),
+                        nullSafe(messageDto.getVehicleNumber()),
                         nullSafe(type)
         );
     }
+
+
 
     private String nullSafe(String value) {
         if (value == null || value.equals("null") || value.isBlank()) {

@@ -2,7 +2,9 @@ package com.axelor.gts.service.impl;
 
 import com.axelor.gts.db.TirMessage;
 import com.axelor.gts.db.repo.TirMessageRepository;
+import com.axelor.gts.dto.TirMessageDto;
 import com.axelor.gts.exception.TirValidationException;
+import com.axelor.gts.utils.SoapFaultBuilder;
 import com.google.inject.Inject;
 import com.google.inject.persist.Transactional;
 import lombok.extern.slf4j.Slf4j;
@@ -20,35 +22,43 @@ public abstract class AbstractTirProcessor {
     protected TirMessageRepository repository;
 
 
-    protected abstract String getMessageType();
-
-    protected abstract String getSuccessStatus();
-
-    protected abstract String buildSuccessResponse(String guaranteeNumber, String iruReference);
-
     public String process(String xmlPayload) {
         try {
             Document doc = parseXml(xmlPayload);
             validateRequired(doc, "GuaranteeNumber", "IruReference", "HolderNumber");
 
-            String guaranteeNumber = getField(doc, "GuaranteeNumber");
-            String iruReference    = getField(doc, "IruReference");
+            TirMessageDto messageDto = extractDto(doc, xmlPayload);
 
-            if (isRejected(guaranteeNumber)) {
-                saveMessage("EPD016", guaranteeNumber, iruReference, "REJECTED", xmlPayload);
-                return buildRejectedResponse(guaranteeNumber);
+            if (isRejected(messageDto.getGuaranteeNumber())) {
+                saveMessage("EPD016", messageDto, "REJECTED");
+                return buildRejectedResponse(messageDto.getGuaranteeNumber());
             }
 
-            saveMessage(getMessageType(), guaranteeNumber, iruReference, getSuccessStatus(), xmlPayload);
-            return buildSuccessResponse(guaranteeNumber, iruReference);
+            saveMessage(getMessageType(), messageDto, getSuccessStatus());
+            return buildSuccessResponse(messageDto);
 
         } catch (TirValidationException e) {
-            return soapFault("CLIENT_VALIDATION_ERROR", e.getMessage());
+            return SoapFaultBuilder.build("CLIENT_VALIDATION_ERROR", e.getMessage());
         } catch (Exception e) {
-            return soapFault("PARSE_ERROR", "Ошибка парсинга: " + e.getMessage());
+            return SoapFaultBuilder.build("PARSE_ERROR", "Ошибка парсинга: " + e.getMessage());
         }
     }
 
+    protected abstract String getMessageType();
+
+    protected abstract String getSuccessStatus();
+
+    protected abstract String buildSuccessResponse(TirMessageDto messageDto);
+
+    private TirMessageDto extractDto(Document doc, String xmlPayload) {
+        return TirMessageDto.builder()
+                .guaranteeNumber(getField(doc, "GuaranteeNumber"))
+                .iruReference(getField(doc, "IruReference"))
+                .holderNumber(getField(doc, "HolderNumber"))
+                .vehicleNumber(getField(doc, "VehicleNumber"))
+                .xmlPayload(xmlPayload)
+                .build();
+    }
 
     protected void validateRequired(Document doc, String... fields) {
         for (String field : fields) {
@@ -86,24 +96,15 @@ public abstract class AbstractTirProcessor {
     }
 
     @Transactional
-    protected void saveMessage(String type, String guaranteeNumber,
-                               String iruReference, String status, String payload) {
+    protected void saveMessage(String type, TirMessageDto messageDto, String status) {
         TirMessage message = new TirMessage();
         message.setMessageType(type);
-        message.setGuaranteeNumber(guaranteeNumber);
-        message.setIruReference(iruReference);
+        message.setGuaranteeNumber(messageDto.getGuaranteeNumber());
+        message.setIruReference(messageDto.getIruReference());
         message.setStatus(status);
-        message.setPayload(payload);
+        message.setPayload(messageDto.getXmlPayload());
         repository.save(message);
-        log.info("{} saved: guaranteeNumber={}, status={}", type, guaranteeNumber, status);
+        log.info("{} saved: guaranteeNumber {}, status {}", type, messageDto.getGuaranteeNumber(), status);
     }
 
-    protected String soapFault(String code, String message) {
-        return """
-                <soap:Fault>
-                    <faultcode>%s</faultcode>
-                    <faultstring>%s</faultstring>
-                </soap:Fault>
-                """.formatted(code, message);
-    }
 }

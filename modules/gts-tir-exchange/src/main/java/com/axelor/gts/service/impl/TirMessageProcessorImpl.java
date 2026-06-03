@@ -3,6 +3,7 @@ package com.axelor.gts.service.impl;
 import com.axelor.gts.db.TirMessage;
 import com.axelor.gts.db.repo.TirMessageRepository;
 import com.axelor.gts.service.TirMessageProcessor;
+import com.axelor.gts.utils.SoapFaultBuilder;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
@@ -41,7 +42,7 @@ public class TirMessageProcessorImpl implements TirMessageProcessor {
     @Override
     public String process(String xmlPayload) {
         if (xmlPayload == null || xmlPayload.isBlank()) {
-            return soapFault("CLIENT_VALIDATION_ERROR", "Пустой XML payload");
+            return SoapFaultBuilder.build("CLIENT_VALIDATION_ERROR", "Пустой XML payload");
         }
 
         String messageType = detectMessageType(xmlPayload);
@@ -50,14 +51,14 @@ public class TirMessageProcessorImpl implements TirMessageProcessor {
         EpdMessageProcessor processor = processors.get(messageType);
         if (processor == null) {
             log.warn("Unknown message type: {}", messageType);
-            return soapFault("UNKNOWN_MESSAGE_TYPE", "Неизвестный тип: " + messageType);
+            return SoapFaultBuilder.build("UNKNOWN_MESSAGE_TYPE", "Неизвестный тип: " + messageType);
         }
 
         try {
             return processor.apply(xmlPayload);
         } catch (Exception e) {
             log.error("Error processing message type {}: {}", messageType, e.getMessage(), e);
-            return soapFault("PROCESSING_ERROR", "Ошибка обработки: " + e.getMessage());
+            return SoapFaultBuilder.build("PROCESSING_ERROR", "Ошибка обработки: " + e.getMessage());
         }
     }
 
@@ -68,12 +69,4 @@ public class TirMessageProcessorImpl implements TirMessageProcessor {
         return xml.substring(start + 1, end).trim().toUpperCase();
     }
 
-    private String soapFault(String code, String message) {
-        return """
-                <soap:Fault>
-                    <faultcode>%s</faultcode>
-                    <faultstring>%s</faultstring>
-                </soap:Fault>
-                """.formatted(code, message);
-    }
 }

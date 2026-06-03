@@ -2,6 +2,7 @@ package com.axelor.gts.service.impl;
 
 import com.axelor.gts.db.TirMessage;
 import com.axelor.gts.db.repo.TirMessageRepository;
+import com.axelor.gts.dto.TirMessageDto;
 import com.axelor.gts.exception.TirValidationException;
 import com.axelor.gts.service.TirMessageProcessor;
 import com.google.inject.Inject;
@@ -25,15 +26,15 @@ public class Epd015ProcessorImpl extends AbstractTirProcessor implements TirMess
     protected String getSuccessStatus() { return "NOTIFICATION_SENT"; }
 
     @Override
-    protected String buildSuccessResponse(String guaranteeNumber, String iruReference) {
+    protected String buildSuccessResponse(TirMessageDto messageDto) {
         return """
-                <EPD015>
-                    <GuaranteeNumber>%s</GuaranteeNumber>
-                    <IruReference>%s</IruReference>
-                    <CustomsIndex>CI-%s</CustomsIndex>
-                    <Status>NOTIFICATION_SENT</Status>
-                </EPD015>
-                """.formatted(guaranteeNumber, iruReference, System.currentTimeMillis());
+            <EPD015>
+                <GuaranteeNumber>%s</GuaranteeNumber>
+                <IruReference>%s</IruReference>
+                <CustomsIndex>CI-%s</CustomsIndex>
+                <Status>NOTIFICATION_SENT</Status>
+            </EPD015>
+            """.formatted(messageDto.getGuaranteeNumber(), messageDto.getIruReference(), System.currentTimeMillis());
     }
 
 }

@@ -39,4 +39,6 @@ public class TirRestController {
     public Response getMessages() {
         return Response.ok(service.getTirMessages()).build();
     }
+
+
 }
