@@ -15,5 +15,10 @@ public interface TirMessageMapper {
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "messageType", ignore = true)
     @Mapping(target = "payload", source = "xmlPayload")
+    @Mapping(target = "archived", ignore = true)
+    @Mapping(target = "version",  ignore = true)
+    @Mapping(target = "cid",      ignore = true)
+    @Mapping(target = "selected", ignore = true)
+    @Mapping(target = "attrs",    ignore = true)
     TirMessage toEntity(TirMessageDto messageDto);
 }
