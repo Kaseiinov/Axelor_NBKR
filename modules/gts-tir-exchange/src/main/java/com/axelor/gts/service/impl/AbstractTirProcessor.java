@@ -4,6 +4,7 @@ import com.axelor.gts.db.TirMessage;
 import com.axelor.gts.db.repo.TirMessageRepository;
 import com.axelor.gts.dto.TirMessageDto;
 import com.axelor.gts.exception.TirValidationException;
+import com.axelor.gts.mapper.TirMessageMapper;
 import com.axelor.gts.utils.SoapFaultBuilder;
 import com.google.inject.Inject;
 import com.google.inject.persist.Transactional;
@@ -14,12 +15,13 @@ import org.w3c.dom.NodeList;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.ByteArrayInputStream;
+import java.util.ArrayList;
+import java.util.List;
 
 @Slf4j
 public abstract class AbstractTirProcessor {
 
-    @Inject
-    protected TirMessageRepository repository;
+    @Inject protected TirMessageRepository repository;
 
 
     public String process(String xmlPayload) {
@@ -61,12 +63,17 @@ public abstract class AbstractTirProcessor {
     }
 
     protected void validateRequired(Document doc, String... fields) {
+        List<String> missingFields = new ArrayList<>();
+
         for (String field : fields) {
             String value = getField(doc, field);
             if (value == null || value.isBlank()) {
-
-                throw new TirValidationException("Отсутствует элемент: " + field);
+                missingFields.add(field);
             }
+        }
+
+        if (!missingFields.isEmpty()) {
+            throw new TirValidationException("Отсутствуют элементы: " + String.join(", ", missingFields));
         }
     }
 
@@ -98,12 +105,10 @@ public abstract class AbstractTirProcessor {
 
     @Transactional
     protected void saveMessage(String type, TirMessageDto messageDto, String status) {
-        TirMessage message = new TirMessage();
+        TirMessage message = TirMessageMapper.INSTANCE.toEntity(messageDto);
         message.setMessageType(type);
-        message.setGuaranteeNumber(messageDto.getGuaranteeNumber());
-        message.setIruReference(messageDto.getIruReference());
         message.setStatus(status);
-        message.setPayload(messageDto.getXmlPayload());
+
         repository.save(message);
         log.info("{} saved: guaranteeNumber {}, status {}", type, messageDto.getGuaranteeNumber(), status);
     }

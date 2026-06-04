@@ -24,4 +24,8 @@ dependencies {
     // Swagger
     implementation 'io.swagger.core.v3:swagger-annotations:2.2.15'
     implementation 'io.swagger.core.v3:swagger-jaxrs2:2.2.15'
+
+    // MapStruck
+    implementation 'org.mapstruct:mapstruct:1.5.5.Final'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.5.Final'
 }
