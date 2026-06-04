@@ -7,9 +7,9 @@
     <module name="tir-message" package="com.axelor.gts.db"/>
     
     <entity name="TirMessage">
-        <string name="messageType"/>
+        <string name="messageType" required="true"/>
         <string name="guaranteeNumber" required="true"/>
-        <string name="iruReference"/>
+        <string name="iruReference" required="true"/>
         <string name="status"/>
         <string name="payload" large="true"/>
     </entity>

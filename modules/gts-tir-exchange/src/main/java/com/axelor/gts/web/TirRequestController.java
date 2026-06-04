@@ -25,8 +25,13 @@ public class TirRequestController {
 
         String result = service.process(xmlPayload);
 
+        if(!result.startsWith("<soap:Fault>")) {
+            response.setNotify("Message sent successfully!");
+        }else {
+            response.setNotify("Validation error!");
+        }
+
         response.setValue("xmlResponse", result);
-        response.setNotify("Message sent successfully!");
     }
 
     private String buildXml(TirSendRequest dto) {
